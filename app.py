@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -19,6 +18,78 @@ st.set_page_config(
 
 BASE_DIR = Path(__file__).parent
 DATA_PATH = BASE_DIR / "data" / "account_usage.json"
+
+
+# --------------------------------------------------
+# COMPACT DASHBOARD STYLING
+# --------------------------------------------------
+
+st.markdown(
+    """
+    <style>
+        /* Reduce unused space around the main dashboard. */
+        .block-container {
+            padding-top: 1.35rem;
+            padding-bottom: 1rem;
+            max-width: 1600px;
+        }
+
+        /* Tighten vertical spacing between Streamlit elements. */
+        [data-testid="stVerticalBlock"] {
+            gap: 0.65rem;
+        }
+
+        /* Make the page title more compact. */
+        h1 {
+            font-size: 1.85rem !important;
+            padding-bottom: 0 !important;
+            margin-bottom: 0 !important;
+        }
+
+        h2, h3 {
+            margin-top: 0.35rem !important;
+            margin-bottom: 0.35rem !important;
+        }
+
+        /* Compact metric cards while retaining visual separation. */
+        [data-testid="stMetric"] {
+            background: rgba(128, 128, 128, 0.07);
+            border: 1px solid rgba(128, 128, 128, 0.18);
+            border-radius: 9px;
+            padding: 0.65rem 0.8rem;
+        }
+
+        [data-testid="stMetricLabel"] {
+            font-size: 0.78rem;
+        }
+
+        [data-testid="stMetricValue"] {
+            font-size: 1.55rem;
+        }
+
+        /* Reduce divider whitespace. */
+        hr {
+            margin: 0.55rem 0 !important;
+        }
+
+        /* Keep explanatory messages visually compact. */
+        [data-testid="stAlert"] {
+            padding: 0.55rem 0.8rem;
+        }
+
+        /* Reduce excess space around data tables. */
+        [data-testid="stDataFrame"] {
+            margin-top: -0.15rem;
+        }
+
+        /* Keep captions readable but unobtrusive. */
+        [data-testid="stCaptionContainer"] {
+            font-size: 0.78rem;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
 
 
 # --------------------------------------------------
@@ -54,8 +125,6 @@ st.caption(
     "Customer usage monitoring and early churn-risk detection"
 )
 
-st.divider()
-
 
 # --------------------------------------------------
 # KPI METRICS
@@ -85,27 +154,30 @@ unclassified_count = (
 
 needs_attention = critical_count + high_count + monitor_count
 
+st.divider()
 
-col1, col2, col3, col4, col5 = st.columns(5)
+kpi_col1, kpi_col2, kpi_col3, kpi_col4, kpi_col5 = st.columns(
+    5,
+    gap="small"
+)
 
-col1.metric("Total Accounts", total_accounts)
-col2.metric("Critical Risk", critical_count)
-col3.metric("High Risk", high_count)
-col4.metric("Monitor", monitor_count)
-col5.metric("Healthy", healthy_count)
+kpi_col1.metric("Total Accounts", total_accounts)
+kpi_col2.metric("Critical Risk", critical_count)
+kpi_col3.metric("High Risk", high_count)
+kpi_col4.metric("Monitor", monitor_count)
+kpi_col5.metric("Healthy", healthy_count)
 
 st.caption(
     f"{needs_attention} accounts require attention | "
     f"{unclassified_count} accounts have insufficient history"
 )
 
-st.divider()
-
 
 # --------------------------------------------------
 # RISK DISTRIBUTION
 # --------------------------------------------------
 
+st.divider()
 st.subheader("Risk Distribution")
 
 risk_order = [
@@ -125,59 +197,115 @@ risk_counts = (
 
 risk_counts.columns = ["Risk Level", "Accounts"]
 
-chart_col1, chart_col2 = st.columns(2)
+risk_colors = {
+    "Critical Risk": "#DC2626",
+    "High Risk": "#F97316",
+    "Monitor": "#EAB308",
+    "Healthy": "#16A34A",
+    "Unclassified": "#64748B"
+}
+
+chart_col1, chart_col2 = st.columns(
+    2,
+    gap="medium"
+)
 
 with chart_col1:
-
     fig_pie = px.pie(
         risk_counts,
         names="Risk Level",
         values="Accounts",
-        hole=0.45,
+        hole=0.52,
         title="Account Risk Breakdown",
         color="Risk Level",
-        color_discrete_map={
-            "Critical Risk": "#DC2626",
-            "High Risk": "#F97316",
-            "Monitor": "#EAB308",
-            "Healthy": "#16A34A",
-            "Unclassified": "#64748B"
-        }
+        color_discrete_map=risk_colors
     )
 
-    st.plotly_chart(fig_pie, width="stretch")
+    fig_pie.update_traces(
+        textposition="inside",
+        textinfo="percent",
+        hole=0.52
+    )
+
+    fig_pie.update_layout(
+        height=285,
+        margin=dict(l=12, r=12, t=48, b=12),
+        legend=dict(
+            orientation="h",
+            yanchor="top",
+            y=-0.04,
+            xanchor="center",
+            x=0.5,
+            font=dict(size=10)
+        ),
+        title=dict(
+            x=0.02,
+            xanchor="left",
+            font=dict(size=14)
+        )
+    )
+
+    st.plotly_chart(
+        fig_pie,
+        width="stretch",
+        config={"displayModeBar": False}
+    )
 
 
 with chart_col2:
-
     fig_bar = px.bar(
         risk_counts,
         x="Risk Level",
         y="Accounts",
         title="Accounts by Risk Category",
         color="Risk Level",
-        color_discrete_map={
-            "Critical Risk": "#DC2626",
-            "High Risk": "#F97316",
-            "Monitor": "#EAB308",
-            "Healthy": "#16A34A",
-            "Unclassified": "#64748B"
-        }
+        color_discrete_map=risk_colors,
+        text="Accounts"
     )
 
-    st.plotly_chart(fig_bar, width="stretch")
+    fig_bar.update_traces(
+        textposition="outside",
+        cliponaxis=False
+    )
 
+    fig_bar.update_layout(
+        height=285,
+        margin=dict(l=25, r=12, t=48, b=42),
+        showlegend=False,
+        title=dict(
+            x=0.02,
+            xanchor="left",
+            font=dict(size=14)
+        ),
+        xaxis_title=None,
+        yaxis_title="Accounts",
+        xaxis=dict(
+            tickfont=dict(size=10)
+        ),
+        yaxis=dict(
+            tickfont=dict(size=10),
+            rangemode="tozero"
+        )
+    )
 
-st.divider()
+    st.plotly_chart(
+        fig_bar,
+        width="stretch",
+        config={"displayModeBar": False}
+    )
 
 
 # --------------------------------------------------
 # CUSTOMER ACCOUNT OVERVIEW
 # --------------------------------------------------
 
+st.divider()
 st.subheader("Customer Account Overview")
 
-filter_col1, filter_col2 = st.columns(2)
+filter_col1, filter_col2 = st.columns(
+    [1, 1],
+    gap="medium"
+)
 
 with filter_col1:
     selected_risk = st.multiselect(
@@ -222,13 +350,20 @@ st.dataframe(
     filtered_df[display_columns],
     width="stretch",
     hide_index=True,
+    height=min(350, 48 + (len(filtered_df) * 35)),
     column_config={
         "account_id": "Account ID",
         "account_name": "Customer",
         "plan_tier": "Plan",
         "history_weeks": "History (Weeks)",
-        "previous_avg": "Previous Avg.",
-        "recent_avg": "Recent Avg.",
+        "previous_avg": st.column_config.NumberColumn(
+            "Previous Avg.",
+            format="%.2f"
+        ),
+        "recent_avg": st.column_config.NumberColumn(
+            "Recent Avg.",
+            format="%.2f"
+        ),
         "trend_pct": st.column_config.NumberColumn(
             "Usage Change (%)",
             format="%.2f%%"
@@ -243,7 +378,6 @@ st.dataframe(
 # --------------------------------------------------
 
 st.divider()
-
 st.subheader("Individual Customer Analysis")
 
 selected_account = st.selectbox(
@@ -258,7 +392,10 @@ account = next(
 
 analysis = analyze_account(account)
 
-detail_col1, detail_col2, detail_col3 = st.columns(3)
+detail_col1, detail_col2, detail_col3 = st.columns(
+    3,
+    gap="small"
+)
 
 detail_col1.metric(
     "Risk Classification",
@@ -302,25 +439,47 @@ fig_trend = px.line(
     title=f"Weekly Login Trend – {selected_account}"
 )
 
+fig_trend.update_traces(
+    line=dict(width=2),
+    marker=dict(size=6)
+)
+
 fig_trend.update_layout(
+    height=285,
+    margin=dict(l=25, r=15, t=48, b=35),
     xaxis_title="Historical Week",
     yaxis_title="Number of Logins",
-    hovermode="x unified"
+    hovermode="x unified",
+    title=dict(
+        x=0.02,
+        xanchor="left",
+        font=dict(size=14)
+    ),
+    xaxis=dict(
+        tickfont=dict(size=10)
+    ),
+    yaxis=dict(
+        tickfont=dict(size=10)
+    )
 )
 
 st.plotly_chart(
     fig_trend,
-    width="stretch"
+    width="stretch",
+    config={"displayModeBar": False}
 )
 
 
 # --------------------------------------------------
-# RECOMMENDED ACTIONS
+# RECOMMENDED ACTIONS AND EXPORT
 # --------------------------------------------------
 
 st.divider()
 
-st.subheader("Recommended Customer Actions")
+action_col, export_col = st.columns(
+    [2, 1],
+    gap="medium"
+)
 
 recommendations = {
     "Critical Risk": (
@@ -347,29 +506,30 @@ recommendations = {
     )
 }
 
-st.write(
-    recommendations[analysis["risk_level"]]
-)
+with action_col:
+    st.subheader("Recommended Customer Actions")
+    st.write(
+        recommendations[analysis["risk_level"]]
+    )
+
+with export_col:
+    st.subheader("Export Account Risk Report")
+    csv_data = df.to_csv(index=False).encode("utf-8")
+
+    st.download_button(
+        label="Download Risk Assessment CSV",
+        data=csv_data,
+        file_name="churn_risk_assessment.csv",
+        mime="text/csv",
+        width="stretch"
+    )
 
 
 # --------------------------------------------------
-# EXPORT RESULTS
+# FOOTER
 # --------------------------------------------------
 
 st.divider()
-
-st.subheader("Export Account Risk Report")
-
-csv_data = df.to_csv(index=False).encode("utf-8")
-
-st.download_button(
-    label="Download Risk Assessment CSV",
-    data=csv_data,
-    file_name="churn_risk_assessment.csv",
-    mime="text/csv"
-)
-
-
 st.caption(
     "Churn Risk Intelligence | FDE Assessment 2"
 )
