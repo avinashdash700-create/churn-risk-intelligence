@@ -97,13 +97,25 @@ def compute_trend_pct(weekly_logins, window=DEFAULT_WINDOW):
     return ((recent_avg - previous_avg) / previous_avg) * 100
 
 
+
 def classify_risk(trend_pct):
     """Classify an account based on its percentage usage change."""
+
+    # None represents an undefined percentage change.
     if trend_pct is None:
         return "Unclassified"
 
-    if not isinstance(trend_pct, Real) or not math.isfinite(trend_pct):
-        raise ValueError("trend_pct must be a finite number or None.")
+    # Reject Boolean and non-numeric values.
+    if isinstance(trend_pct, bool) or not isinstance(trend_pct, Real):
+        raise ValueError(
+            "trend_pct must be a finite number or None."
+        )
+
+    # Reject NaN and infinity.
+    if not math.isfinite(trend_pct):
+        raise ValueError(
+            "trend_pct must be a finite number or None."
+        )
 
     if trend_pct <= CRITICAL_THRESHOLD:
         return "Critical Risk"
@@ -115,6 +127,7 @@ def classify_risk(trend_pct):
         return "Monitor"
 
     return "Healthy"
+
 
 
 def analyze_account(account, window=DEFAULT_WINDOW):
