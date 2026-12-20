@@ -269,6 +269,20 @@ https://github.com/avinashdash700-create/churn-risk-intelligence
 
 `feature/churn-risk-engine`
 
+## 14. Dashboard Screenshots
+
+### a. Dashboard Overview
+
+The dashboard provides an executive overview of customer health, including total accounts, risk distribution, and a searchable customer account table.
+
+![Churn Risk Intelligence Dashboard Overview](docs/images/dashboard-overview.png)
+
+### b. Individual Customer Analysis
+
+The individual customer analysis section provides detailed risk classification, historical usage averages, weekly login trends, recommended customer-success actions, and CSV export functionality.
+
+![Individual Customer Analysis](docs/images/customer-analysis.png)
+
 ---
 
 *Churn Risk Intelligence | FDE Assessment 2*
