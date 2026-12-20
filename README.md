@@ -149,8 +149,7 @@ churn-risk-intelligence/
 ### Step 1: Clone the repository
 
 ```powershell
-git clone --branch feature/churn-risk-engine --single-branch https://github.com/avinashdash700-create/churn-risk-intelligence.git
-
+git clone https://github.com/avinashdash700-create/churn-risk-intelligence.git
 cd churn-risk-intelligence
 ```
 
